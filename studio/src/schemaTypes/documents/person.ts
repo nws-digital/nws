@@ -56,6 +56,13 @@ export const person = defineType({
       placeholder: 'e.g., Senior Editor',
     }),
     defineField({
+      name: 'country',
+      title: 'Country',
+      type: 'string',
+      description: 'Country this author is based in / reporting from. Shown on NWS Originals story cards (e.g., "By Jane Doe, India").',
+      placeholder: 'e.g., India',
+    }),
+    defineField({
       name: 'bio',
       title: 'Bio',
       type: 'array',
@@ -99,12 +106,14 @@ export const person = defineType({
       firstName: 'firstName',
       lastName: 'lastName',
       designation: 'designation',
+      country: 'country',
       picture: 'picture',
     },
     prepare(selection) {
+      const subtitle = [selection.designation, selection.country].filter(Boolean).join(' · ')
       return {
         title: `${selection.firstName} ${selection.lastName}`,
-        subtitle: selection.designation || 'Person',
+        subtitle: subtitle || 'Person',
         media: selection.picture,
       }
     },

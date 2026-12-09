@@ -5,9 +5,19 @@ import {categoryToUrlSlug} from '@/sanity/lib/cleanCategorySlug'
 import {formatDistanceToNow} from 'date-fns'
 import {sidebarArticlesQuery} from '@/sanity/lib/queries'
 import {sanityFetch} from '@/sanity/lib/live'
+import {AuthorCredit, hasAuthorCredit} from '@/app/components/AuthorCredit'
 
 interface LatestArticlesSidebarProps {
   currentArticleId?: string
+}
+
+interface SidebarAuthor {
+  firstName: string
+  lastName: string
+  designation?: string
+  country?: string
+  picture?: any
+  bio?: any
 }
 
 interface SidebarArticle {
@@ -20,13 +30,9 @@ interface SidebarArticle {
   date: string
   category: string
   coverImage?: any
-  author?: {
-    firstName: string
-    lastName: string
-    designation?: string
-    picture?: any
-    bio?: any
-  }
+  author?: SidebarAuthor
+  coAuthor?: SidebarAuthor
+  thirdAuthor?: SidebarAuthor
 }
 
 const categoryLabels: Record<string, string> = {
@@ -87,16 +93,21 @@ export async function LatestArticlesSidebar({currentArticleId}: LatestArticlesSi
 
                 {/* Time ago and Category */}
                 <div className="flex items-center gap-2 text-xs text-gray-500">
-                  {/* <span>{timeAgo}</span> */}
-                  {/* <br /> */}
-                  {/* <span className="block h-1" /> */}
-                  {article.category && (
-                    <>
-                      {/* <span>•</span> */}
+                  {hasAuthorCredit(article.author, article.coAuthor, article.category, article.thirdAuthor) ? (
+                    <AuthorCredit
+                      author={article.author}
+                      coAuthor={article.coAuthor}
+                      thirdAuthor={article.thirdAuthor}
+                      category={article.category}
+                      avatarSize={16}
+                      className="text-gray-500 font-medium"
+                    />
+                  ) : (
+                    article.category && (
                       <span className="text-gray-500 font-medium">
                         {categoryLabels[article.category] || article.category}
                       </span>
-                    </>
+                    )
                   )}
                 </div>
               </div>

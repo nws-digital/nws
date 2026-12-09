@@ -9,6 +9,7 @@ import {urlForImage, withDefinedSlug} from '@/sanity/lib/utils'
 import {loadMoreArticles, loadMoreHandpickedArticles} from '@/app/actions/articles'
 import {categoryToUrlSlug} from '@/sanity/lib/cleanCategorySlug'
 import {Breadcrumb} from '@/app/components/Breadcrumb'
+import {AuthorCredit, hasAuthorCredit, type AuthorCreditPerson} from '@/app/components/AuthorCredit'
 
 interface Article {
   _id: string
@@ -19,6 +20,9 @@ interface Article {
   date: string
   category?: string
   coverImage?: any
+  author?: AuthorCreditPerson | null
+  coAuthor?: AuthorCreditPerson | null
+  thirdAuthor?: AuthorCreditPerson | null
 }
 
 interface CategoryArticlesListProps {
@@ -140,6 +144,18 @@ export function CategoryArticlesList({
                     {article.excerpt || article.contentPreview || 'No preview available...'}
                     {(article.excerpt || article.contentPreview) && '...'}
                   </p>
+
+                  {/* Author credit (NWS Originals only) */}
+                  {hasAuthorCredit(article.author, article.coAuthor, article.category, article.thirdAuthor) && (
+                    <AuthorCredit
+                      author={article.author}
+                      coAuthor={article.coAuthor}
+                      thirdAuthor={article.thirdAuthor}
+                      category={article.category}
+                      avatarSize={20}
+                      className="text-gray-500 text-xs font-medium mb-3"
+                    />
+                  )}
 
                   {/* Time at bottom */}
                   <div className="flex items-center justify-between text-xs mt-auto pt-4 border-t border-gray-100">

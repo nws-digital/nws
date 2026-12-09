@@ -3,6 +3,7 @@ import Link from 'next/link'
 import {urlForImage} from '@/sanity/lib/utils'
 import {categoryToUrlSlug} from '@/sanity/lib/cleanCategorySlug'
 import {CATEGORY_LABELS} from '@/lib/constants'
+import {AuthorCredit, hasAuthorCredit, type AuthorCreditPerson} from '@/app/components/AuthorCredit'
 
 export interface CompactCardArticle {
   _id: string
@@ -11,6 +12,9 @@ export interface CompactCardArticle {
   category?: string
   date?: string
   coverImage?: any
+  author?: AuthorCreditPerson | null
+  coAuthor?: AuthorCreditPerson | null
+  thirdAuthor?: AuthorCreditPerson | null
 }
 
 // Small story card used in the "NWS Originals" and "Hand-Picked" columns of the home hero
@@ -42,10 +46,21 @@ export function CompactCard({article}: {article: CompactCardArticle}) {
           <h3 className="line-clamp-3 min-h-[4.5em] text-base font-bold leading-normal max-phone:text-sm">
             {article.title}
           </h3>
-          {categoryLabel && (
-            <div className="whitespace-nowrap text-xs text-[#666]">
-              <span>{categoryLabel}</span>
-            </div>
+          {hasAuthorCredit(article.author, article.coAuthor, article.category, article.thirdAuthor) ? (
+            <AuthorCredit
+              author={article.author}
+              coAuthor={article.coAuthor}
+              thirdAuthor={article.thirdAuthor}
+              category={article.category}
+              avatarSize={18}
+              className="text-xs text-[#666]"
+            />
+          ) : (
+            categoryLabel && (
+              <div className="whitespace-nowrap text-xs text-[#666]">
+                <span>{categoryLabel}</span>
+              </div>
+            )
           )}
         </div>
       </Link>

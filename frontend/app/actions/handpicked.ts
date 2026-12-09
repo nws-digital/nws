@@ -13,6 +13,24 @@ export type HandpickedArticle = {
   excerpt?: string | null
   date?: string
   coverImage?: any
+  author?: {
+    firstName?: string
+    lastName?: string
+    country?: string
+    picture?: any
+  } | null
+  coAuthor?: {
+    firstName?: string
+    lastName?: string
+    country?: string
+    picture?: any
+  } | null
+  thirdAuthor?: {
+    firstName?: string
+    lastName?: string
+    country?: string
+    picture?: any
+  } | null
 }
 
 export async function getHandpickedArticles(): Promise<HandpickedArticle[]> {

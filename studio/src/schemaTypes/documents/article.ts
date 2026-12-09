@@ -131,6 +131,13 @@ export const article = defineType({
       to: [{type: 'person'}],
       description: 'Optional co-author for this article',
     }),
+    defineField({
+      name: 'thirdAuthor',
+      title: 'Third Author',
+      type: 'reference',
+      to: [{type: 'person'}],
+      description: 'Optional third author for this article',
+    }),
   ],
   // List preview configuration. https://www.sanity.io/docs/previews-list-views
   preview: {
@@ -140,22 +147,27 @@ export const article = defineType({
       authorLastName: 'author.lastName',
       coAuthorFirstName: 'coAuthor.firstName',
       coAuthorLastName: 'coAuthor.lastName',
+      thirdAuthorFirstName: 'thirdAuthor.firstName',
+      thirdAuthorLastName: 'thirdAuthor.lastName',
       date: 'date',
       media: 'coverImage',
       featured: 'featured',
       category: 'category',
     },
-    prepare({title, media, authorFirstName, authorLastName, coAuthorFirstName, coAuthorLastName, date, featured, category}) {
+    prepare({title, media, authorFirstName, authorLastName, coAuthorFirstName, coAuthorLastName, thirdAuthorFirstName, thirdAuthorLastName, date, featured, category}) {
       const categoryLabel = category ? category.replace('-', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) : ''
-      
+
       let authorText = ''
       if (authorFirstName && authorLastName) {
         authorText = `by ${authorFirstName} ${authorLastName}`
         if (coAuthorFirstName && coAuthorLastName) {
           authorText += ` & ${coAuthorFirstName} ${coAuthorLastName}`
         }
+        if (thirdAuthorFirstName && thirdAuthorLastName) {
+          authorText += ` & ${thirdAuthorFirstName} ${thirdAuthorLastName}`
+        }
       }
-      
+
       const subtitles = [
         featured && '⭐ Featured',
         categoryLabel,

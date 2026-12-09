@@ -31,6 +31,13 @@ interface CommentaryArticle {
     designation?: string | null
     picture?: any
   } | null
+  thirdAuthor?: {
+    slug?: string | null
+    firstName: string
+    lastName: string
+    designation?: string | null
+    picture?: any
+  } | null
 }
 
 interface CommentaryArticlesListProps {
@@ -103,6 +110,17 @@ export function CommentaryArticlesList({
               }
             : null
 
+          const thirdAuthorForAvatar = article.thirdAuthor
+            ? {
+                slug: article.thirdAuthor.slug ?? null,
+                firstName: article.thirdAuthor.firstName ?? null,
+                lastName: article.thirdAuthor.lastName ?? null,
+                designation: article.thirdAuthor.designation ?? null,
+                picture: article.thirdAuthor.picture,
+                bio: (article.thirdAuthor as any).bio,
+              }
+            : null
+
           const timeAgo = formatDistanceToNow(new Date(article.date), {
             addSuffix: true,
           })
@@ -127,7 +145,15 @@ export function CommentaryArticlesList({
               >
                 {/* Author Info */}
                 <div className="mb-4">
-                  {authorForAvatar && <Avatar person={authorForAvatar} coAuthor={coAuthorForAvatar} date={article.date} small />}
+                  {authorForAvatar && (
+                    <Avatar
+                      person={authorForAvatar}
+                      coAuthor={coAuthorForAvatar}
+                      thirdAuthor={thirdAuthorForAvatar}
+                      date={article.date}
+                      small
+                    />
+                  )}
                 </div>
 
                 {/* Title */}

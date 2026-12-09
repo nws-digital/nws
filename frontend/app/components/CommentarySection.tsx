@@ -20,6 +20,7 @@ interface CommentaryArticle {
   date: string
   author?: CommentaryAuthor
   coAuthor?: CommentaryAuthor | null
+  thirdAuthor?: CommentaryAuthor | null
 }
 
 interface CommentarySectionProps {
@@ -68,6 +69,7 @@ export function CommentarySection({articles}: CommentarySectionProps) {
                 <Avatar
                   person={toAvatarPerson(article.author)}
                   coAuthor={article.coAuthor ? toAvatarPerson(article.coAuthor) : null}
+                  thirdAuthor={article.thirdAuthor ? toAvatarPerson(article.thirdAuthor) : null}
                   showDesignation
                 />
               )}

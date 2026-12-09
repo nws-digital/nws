@@ -7,178 +7,146 @@ import {urlForImage} from '@/sanity/lib/utils'
 import DateComponent from '@/app/components/Date'
 import {AuthorBioDialog} from './AuthorBioDialog'
 
+type Person = {
+  _id?: string | null
+  slug?: string | null
+  firstName: string | null
+  lastName: string | null
+  designation?: string | null
+  picture?: any
+  bio?: any
+}
+
 type Props = {
-  person: {
-    _id?: string | null
-    slug?: string | null
-    firstName: string | null
-    lastName: string | null
-    designation?: string | null
-    picture?: any
-    bio?: any
-  }
-  coAuthor?: {
-    _id?: string | null
-    slug?: string | null
-    firstName: string | null
-    lastName: string | null
-    designation?: string | null
-    picture?: any
-    bio?: any
-  } | null
+  person: Person
+  coAuthor?: Person | null
+  thirdAuthor?: Person | null
   date?: string
   small?: boolean
   interactive?: boolean
   showDesignation?: boolean
 }
 
+// Background/text color pairs for the initials fallback, cycled by position so
+// up to 3 avatars shown side by side stay visually distinct from one another.
+const INITIALS_PALETTE = [
+  'bg-red-100 text-red-700',
+  'bg-blue-100 text-blue-700',
+  'bg-amber-100 text-amber-700',
+]
+
+function getInitials(person: Person): string {
+  const first = person.firstName?.charAt(0) ?? ''
+  const last = person.lastName?.charAt(0) ?? ''
+  return `${first}${last}`.toUpperCase()
+}
+
+function hasPersonBio(person: Person | null | undefined, interactive: boolean): boolean {
+  return Boolean(interactive && person?.bio && Array.isArray(person.bio) && person.bio.length > 0)
+}
+
 export default function Avatar({
   person,
   coAuthor,
+  thirdAuthor,
   date,
   small = false,
   interactive = true,
   showDesignation = false,
 }: Props) {
-  const {firstName, lastName, designation, picture, bio} = person
-  const [showBio, setShowBio] = useState(false)
-  const [showCoAuthorBio, setShowCoAuthorBio] = useState(false)
-  const hasBio = interactive && bio && Array.isArray(bio) && bio.length > 0
-  const coAuthorHasBio = interactive && coAuthor?.bio && Array.isArray(coAuthor.bio) && coAuthor.bio.length > 0
+  const [openBioIndex, setOpenBioIndex] = useState<number | null>(null)
 
-  const hasCoAuthorPicture = Boolean(coAuthor?.picture?.asset?._ref)
+  const people = [person, coAuthor, thirdAuthor].filter(
+    (p): p is Person => Boolean(p?.firstName && p?.lastName)
+  )
+
+  if (people.length === 0) return null
+
   const avatarSize = small ? 'h-12 w-12' : 'h-16 w-16'
-  const overlapOffset = small ? 'left-7' : 'left-10'
-  // Stack width = overlap offset + one avatar's width, so the container's own box
-  // actually spans the second (overflowing) avatar instead of just the first one.
-  const stackWidth = small ? 'w-[4.75rem]' : 'w-[6.5rem]'
+  const initialsTextSize = small ? 'text-sm' : 'text-base'
 
   return (
     <>
       <div className="flex items-center">
-        {picture?.asset?._ref || hasCoAuthorPicture ? (
-          <div
-            className={`relative flex-shrink-0 ${small ? 'h-12' : 'h-16'} ${
-              hasCoAuthorPicture ? `${stackWidth} ${small ? 'mr-3' : 'mr-4'}` : `${avatarSize} ${small ? 'mr-3' : 'mr-4'}`
-            }`}
-          >
-            {picture?.asset?._ref && (
+        {/* Avatars -- side by side with a small gap, never overlapping, even with 3 people */}
+        <div className={`flex flex-shrink-0 ${small ? 'gap-1.5' : 'gap-2'} ${small ? 'mr-3' : 'mr-4'}`}>
+          {people.map((p, i) => {
+            const imageUrl = p.picture?.asset?._ref
+              ? urlForImage(p.picture)
+                  ?.height(small ? 112 : 144)
+                  .width(small ? 112 : 144)
+                  .fit('crop')
+                  .url()
+              : null
+            const personHasBio = hasPersonBio(p, interactive)
+
+            return (
               <button
+                key={p._id ?? `${p.firstName}-${p.lastName}-${i}`}
                 onClick={(e) => {
                   e.preventDefault()
                   e.stopPropagation()
-                  if (hasBio) setShowBio(true)
+                  if (personHasBio) setOpenBioIndex(i)
                 }}
-                disabled={!hasBio}
-                className={`absolute left-0 top-0 ${avatarSize} rounded-full ring-2 ring-white ${
-                  hasCoAuthorPicture ? 'z-10' : ''
-                } ${
-                  hasBio
-                    ? 'cursor-pointer hover:z-20 hover:ring-red-500 transition-all duration-200 hover:scale-105'
+                disabled={!personHasBio}
+                className={`relative ${avatarSize} flex-shrink-0 rounded-full ring-2 ring-white ${
+                  personHasBio
+                    ? 'cursor-pointer hover:z-10 hover:ring-red-500 transition-all duration-200 hover:scale-105'
                     : ''
                 }`}
-                aria-label={hasBio ? `View ${firstName} ${lastName}'s bio` : undefined}
+                aria-label={personHasBio ? `View ${p.firstName} ${p.lastName}'s bio` : undefined}
               >
-                <Image
-                  alt={picture?.alt || ''}
-                  className="h-full w-full rounded-full object-cover"
-                  height={small ? 56 : 72}
-                  width={small ? 56 : 72}
-                  src={
-                    urlForImage(picture)
-                      ?.height(small ? 112 : 144)
-                      .width(small ? 112 : 144)
-                      .fit('crop')
-                      .url() as string
-                  }
-                />
+                {imageUrl ? (
+                  <Image
+                    alt={p.picture?.alt || ''}
+                    className="h-full w-full rounded-full object-cover"
+                    height={small ? 56 : 72}
+                    width={small ? 56 : 72}
+                    src={imageUrl as string}
+                  />
+                ) : (
+                  <span
+                    className={`flex h-full w-full items-center justify-center rounded-full font-semibold ${initialsTextSize} ${INITIALS_PALETTE[i % INITIALS_PALETTE.length]}`}
+                  >
+                    {getInitials(p)}
+                  </span>
+                )}
               </button>
-            )}
-            {hasCoAuthorPicture && coAuthor && (
-              <button
-                onClick={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  if (coAuthorHasBio) setShowCoAuthorBio(true)
-                }}
-                disabled={!coAuthorHasBio}
-                className={`absolute top-0 ${overlapOffset} ${avatarSize} z-20 rounded-full ring-2 ring-white ${
-                  coAuthorHasBio
-                    ? 'cursor-pointer hover:z-30 hover:ring-red-500 transition-all duration-200 hover:scale-105'
-                    : ''
-                }`}
-                aria-label={
-                  coAuthorHasBio
-                    ? `View ${coAuthor.firstName} ${coAuthor.lastName}'s bio`
-                    : undefined
-                }
-              >
-                <Image
-                  alt={coAuthor.picture?.alt || ''}
-                  className="h-full w-full rounded-full object-cover"
-                  height={small ? 56 : 72}
-                  width={small ? 56 : 72}
-                  src={
-                    urlForImage(coAuthor.picture)
-                      ?.height(small ? 112 : 144)
-                      .width(small ? 112 : 144)
-                      .fit('crop')
-                      .url() as string
-                  }
-                />
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="mr-1"></div>
-        )}
+            )
+          })}
+        </div>
+
         <div className="flex flex-col">
-          {firstName && lastName && (
-            <div className={`font-semibold ${small ? 'text-sm' : 'text-base'}`}>
-              <button
-                onClick={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  if (hasBio) setShowBio(true)
-                }}
-                disabled={!hasBio}
-                className={`${
-                  hasBio ? 'hover:text-red-600 cursor-pointer transition-colors duration-200' : ''
-                }`}
-                aria-label={hasBio ? `View ${firstName} ${lastName}'s bio` : undefined}
-              >
-                {firstName} {lastName}
-              </button>
-              {coAuthor?.firstName && coAuthor?.lastName && (
-                <>
-                  {' '}
-                  <span className="font-normal text-gray-500">and</span>{' '}
+          <div className={`font-semibold ${small ? 'text-sm' : 'text-base'}`}>
+            {people.map((p, i) => {
+              const personHasBio = hasPersonBio(p, interactive)
+              return (
+                <span key={p._id ?? `${p.firstName}-${p.lastName}-${i}`}>
+                  {i > 0 && (
+                    <span className="font-normal text-gray-500">
+                      {i === people.length - 1 ? ' and ' : ', '}
+                    </span>
+                  )}
                   <button
                     onClick={(e) => {
                       e.preventDefault()
                       e.stopPropagation()
-                      if (coAuthorHasBio) setShowCoAuthorBio(true)
+                      if (personHasBio) setOpenBioIndex(i)
                     }}
-                    disabled={!coAuthorHasBio}
+                    disabled={!personHasBio}
                     className={`${
-                      coAuthorHasBio
-                        ? 'hover:text-red-600 cursor-pointer transition-colors duration-200'
-                        : ''
+                      personHasBio ? 'hover:text-red-600 cursor-pointer transition-colors duration-200' : ''
                     }`}
-                    aria-label={
-                      coAuthorHasBio
-                        ? `View ${coAuthor.firstName} ${coAuthor.lastName}'s bio`
-                        : undefined
-                    }
+                    aria-label={personHasBio ? `View ${p.firstName} ${p.lastName}'s bio` : undefined}
                   >
-                    {coAuthor.firstName} {coAuthor.lastName}
+                    {p.firstName} {p.lastName}
                   </button>
-                </>
-              )}
-            </div>
-          )}
-          {showDesignation && designation && (
-            <div className={`text-gray-500 ${small ? 'text-xs' : 'text-sm'}`}>{designation}</div>
+                </span>
+              )
+            })}
+          </div>
+          {showDesignation && people[0]?.designation && (
+            <div className={`text-gray-500 ${small ? 'text-xs' : 'text-sm'}`}>{people[0].designation}</div>
           )}
           {date && (
             <div className={`text-gray-500 ${small ? 'text-xs' : 'text-sm'}`}>
@@ -188,17 +156,16 @@ export default function Avatar({
         </div>
       </div>
 
-      {hasBio && (
-        <AuthorBioDialog isOpen={showBio} onClose={() => setShowBio(false)} person={person} authorSlug={person.slug ?? undefined} />
-      )}
-
-      {coAuthorHasBio && coAuthor && (
-        <AuthorBioDialog
-          isOpen={showCoAuthorBio}
-          onClose={() => setShowCoAuthorBio(false)}
-          person={coAuthor}
-          authorSlug={coAuthor.slug ?? undefined}
-        />
+      {people.map((p, i) =>
+        hasPersonBio(p, interactive) ? (
+          <AuthorBioDialog
+            key={p._id ?? `${p.firstName}-${p.lastName}-${i}`}
+            isOpen={openBioIndex === i}
+            onClose={() => setOpenBioIndex(null)}
+            person={p}
+            authorSlug={p.slug ?? undefined}
+          />
+        ) : null
       )}
     </>
   )

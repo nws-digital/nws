@@ -15,6 +15,13 @@ type Person = {
 type Props = {
   author: Person | null
   coAuthor?: Person | null
+  thirdAuthor?: Person | null
+}
+
+function getInitials(person: Person): string {
+  const first = person.firstName?.charAt(0) ?? ''
+  const last = person.lastName?.charAt(0) ?? ''
+  return `${first}${last}`.toUpperCase()
 }
 
 function AuthorCard({person, label}: {person: Person; label: string}) {
@@ -24,13 +31,13 @@ function AuthorCard({person, label}: {person: Person; label: string}) {
     : null
 
   return (
-    <div className="relative">
+    <div className="relative h-full">
       <span className="absolute -top-3 left-4 rounded bg-black px-3 py-1 text-xs font-semibold text-white">
         {label}
       </span>
-      <div className="flex gap-4 rounded-lg bg-gray-50 p-6 pt-8">
-        {imageUrl && (
-          <div className="flex-shrink-0">
+      <div className="flex h-full gap-4 rounded-lg bg-gray-50 p-6 pt-8">
+        <div className="flex-shrink-0">
+          {imageUrl ? (
             <Image
               alt={person.picture?.alt || ''}
               className="h-16 w-16 rounded-full object-cover"
@@ -38,8 +45,12 @@ function AuthorCard({person, label}: {person: Person; label: string}) {
               width={128}
               src={imageUrl}
             />
-          </div>
-        )}
+          ) : (
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-200 text-base font-semibold text-gray-600">
+              {getInitials(person)}
+            </span>
+          )}
+        </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-bold text-gray-900">
             {person.firstName} {person.lastName}
@@ -66,17 +77,23 @@ function AuthorCard({person, label}: {person: Person; label: string}) {
   )
 }
 
-export default function ArticleAuthors({author, coAuthor}: Props) {
+export default function ArticleAuthors({author, coAuthor, thirdAuthor}: Props) {
   if (!author?.firstName || !author?.lastName) return null
+
+  const extras = [coAuthor, thirdAuthor].filter(
+    (p): p is Person => Boolean(p?.firstName && p?.lastName)
+  )
+  const authorCount = 1 + extras.length
 
   return (
     <div className="mt-12 border-t border-dashed border-gray-300 pt-8">
-      <h2 className="mb-6 text-2xl font-bold text-gray-900">Authors</h2>
-      <div className="space-y-6">
+      <h2 className="mb-6 text-2xl font-bold text-gray-900">{authorCount > 1 ? 'Authors' : 'Author'}</h2>
+      {/* Side by side (never overlapping), wrapping to new rows on small screens */}
+      <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         <AuthorCard person={author} label="Author" />
-        {coAuthor?.firstName && coAuthor?.lastName && (
-          <AuthorCard person={coAuthor} label="Co-Author" />
-        )}
+        {extras.map((person, i) => (
+          <AuthorCard key={person.slug ?? `${person.firstName}-${person.lastName}-${i}`} person={person} label="Co-Author" />
+        ))}
       </div>
     </div>
   )

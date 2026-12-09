@@ -43,7 +43,8 @@ export const commentaryArticlesQuery = defineQuery(`
     date,
     lastPublishedDate,
     "author": author->{firstName, lastName, designation, picture, bio, "slug": slug.current},
-    "coAuthor": coAuthor->{firstName, lastName, designation, picture, bio, "slug": slug.current}
+    "coAuthor": coAuthor->{firstName, lastName, designation, picture, bio, "slug": slug.current},
+    "thirdAuthor": thirdAuthor->{firstName, lastName, designation, picture, bio, "slug": slug.current}
   }
 `)
 
@@ -60,7 +61,8 @@ export const latestArticlesQuery = defineQuery(`
     category,
     coverImage,
     "author": author->{firstName, lastName, designation, picture, bio},
-    "coAuthor": coAuthor->{firstName, lastName, designation, picture, bio}
+    "coAuthor": coAuthor->{firstName, lastName, designation, picture, bio},
+    "thirdAuthor": thirdAuthor->{firstName, lastName, designation, picture, bio}
   }
 `)
 
@@ -72,7 +74,10 @@ export const originalsArticlesQuery = defineQuery(`
     slug,
     date,
     category,
-    coverImage
+    coverImage,
+    "author": author->{firstName, lastName, country, picture},
+    "coAuthor": coAuthor->{firstName, lastName, country, picture},
+    "thirdAuthor": thirdAuthor->{firstName, lastName, country, picture}
   }
 `)
 
@@ -101,7 +106,10 @@ export const handpickedArticlesQuery = defineQuery(`
     date,
     excerpt,
     category,
-    coverImage
+    coverImage,
+    "author": author->{firstName, lastName, country, picture},
+    "coAuthor": coAuthor->{firstName, lastName, country, picture},
+    "thirdAuthor": thirdAuthor->{firstName, lastName, country, picture}
   }
 `)
 
@@ -115,7 +123,10 @@ export const handpickedArticlesPageQuery = defineQuery(`
     "contentPreview": array::join(string::split(pt::text(content), "")[0..200], ""),
     date,
     category,
-    coverImage
+    coverImage,
+    "author": author->{firstName, lastName, country, picture},
+    "coAuthor": coAuthor->{firstName, lastName, country, picture},
+    "thirdAuthor": thirdAuthor->{firstName, lastName, country, picture}
   }
 `)
 
@@ -134,8 +145,9 @@ export const sidebarArticlesQuery = defineQuery(`
     lastPublishedDate,
     category,
     coverImage,
-    "author": author->{firstName, lastName, designation, picture, bio},
-    "coAuthor": coAuthor->{firstName, lastName, designation, picture, bio}
+    "author": author->{firstName, lastName, designation, country, picture, bio},
+    "coAuthor": coAuthor->{firstName, lastName, designation, country, picture, bio},
+    "thirdAuthor": thirdAuthor->{firstName, lastName, designation, country, picture, bio}
   }
 `)
 
@@ -150,8 +162,9 @@ export const categoryArticlesQuery = defineQuery(`
     lastPublishedDate,
     category,
     coverImage,
-    "author": author->{firstName, lastName, designation, picture, bio},
-    "coAuthor": coAuthor->{firstName, lastName, designation, picture, bio}
+    "author": author->{firstName, lastName, designation, country, picture, bio},
+    "coAuthor": coAuthor->{firstName, lastName, designation, country, picture, bio},
+    "thirdAuthor": thirdAuthor->{firstName, lastName, designation, country, picture, bio}
   }
 `)
 
@@ -169,7 +182,8 @@ export const commentaryArticlesPageQuery = defineQuery(`
     date,
     lastPublishedDate,
     "author": author->{firstName, lastName, designation, picture, bio, "slug": slug.current},
-    "coAuthor": coAuthor->{firstName, lastName, designation, picture, bio, "slug": slug.current}
+    "coAuthor": coAuthor->{firstName, lastName, designation, picture, bio, "slug": slug.current},
+    "thirdAuthor": thirdAuthor->{firstName, lastName, designation, picture, bio, "slug": slug.current}
   }
 `)
 
@@ -185,6 +199,7 @@ const postFields = /* groq */ `
   lastPublishedDate,
   "author": author->{_id, firstName, lastName, designation, picture, bio, "slug": slug.current},
   "coAuthor": coAuthor->{_id, firstName, lastName, designation, picture, bio, "slug": slug.current},
+  "thirdAuthor": thirdAuthor->{_id, firstName, lastName, designation, picture, bio, "slug": slug.current},
   category,
 `
 

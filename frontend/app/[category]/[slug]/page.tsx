@@ -46,6 +46,7 @@ type ArticlePost = {
   content?: PortableTextBlock[]
   author?: ArticleAuthor | null
   coAuthor?: ArticleAuthor | null
+  thirdAuthor?: ArticleAuthor | null
 }
 
 // URL segment values (short form) -- the underlying Sanity `category` field is unchanged.
@@ -204,6 +205,18 @@ export default async function ArticlePage(props: Props) {
       }
     : null
 
+  const thirdAuthorForAvatar = post.thirdAuthor
+    ? {
+        _id: post.thirdAuthor._id ?? null,
+        slug: post.thirdAuthor.slug ?? null,
+        firstName: post.thirdAuthor.firstName ?? null,
+        lastName: post.thirdAuthor.lastName ?? null,
+        designation: post.thirdAuthor.designation ?? null,
+        picture: post.thirdAuthor.picture,
+        bio: post.thirdAuthor.bio,
+      }
+    : null
+
   // Format slug for display (remove hyphens, capitalize)
   const articleSlug =
     post.slug?.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) || 'Article'
@@ -242,7 +255,14 @@ export default async function ArticlePage(props: Props) {
                 <div className="flex items-center justify-between gap-4 mt-3">
                   {/* Author - Left Side */}
                   {authorForAvatar?.firstName && authorForAvatar?.lastName && (
-                    <Avatar person={authorForAvatar} coAuthor={coAuthorForAvatar} date={post.date} small interactive={false} />
+                    <Avatar
+                      person={authorForAvatar}
+                      coAuthor={coAuthorForAvatar}
+                      thirdAuthor={thirdAuthorForAvatar}
+                      date={post.date}
+                      small
+                      interactive={false}
+                    />
                   )}
                   {/* Share Button - Right Side */}
                   <ShareArticle 
@@ -267,7 +287,7 @@ export default async function ArticlePage(props: Props) {
                 )}
               </div>
 
-              <ArticleAuthors author={authorForAvatar} coAuthor={coAuthorForAvatar} />
+              <ArticleAuthors author={authorForAvatar} coAuthor={coAuthorForAvatar} thirdAuthor={thirdAuthorForAvatar} />
             </div>
 
             <div className="hidden lg:block lg:col-span-1">

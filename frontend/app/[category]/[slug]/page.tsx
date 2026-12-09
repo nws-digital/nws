@@ -1,8 +1,9 @@
 import type {Metadata} from 'next'
-import {notFound} from 'next/navigation'
+import {notFound, permanentRedirect} from 'next/navigation'
 import {type PortableTextBlock} from 'next-sanity'
 import {Suspense} from 'react'
 import Avatar from '@/app/components/Avatar'
+import ArticleAuthors from '@/app/components/ArticleAuthors'
 import CoverImage from '@/app/components/CoverImage'
 import PortableText from '@/app/components/PortableText'
 import {Breadcrumb} from '@/app/components/Breadcrumb'
@@ -12,6 +13,7 @@ import {ShareArticle} from '@/app/components/ShareArticle'
 import {sanityFetch} from '@/sanity/lib/live'
 import {postQuery, allPostsQuery} from '@/sanity/lib/queries'
 import {resolveOpenGraphImage} from '@/sanity/lib/utils'
+import {categoryToUrlSlug, urlSlugToCategory} from '@/sanity/lib/cleanCategorySlug'
 import * as demo from '@/sanity/lib/demo'
 
 type Props = {
@@ -23,6 +25,7 @@ type Props = {
 
 type ArticleAuthor = {
   _id?: string | null
+  slug?: string | null
   firstName?: string | null
   lastName?: string | null
   designation?: string | null
@@ -43,21 +46,17 @@ type ArticlePost = {
   content?: PortableTextBlock[]
   author?: ArticleAuthor | null
   coAuthor?: ArticleAuthor | null
+  thirdAuthor?: ArticleAuthor | null
 }
 
-const validCategories = [
-  'world',
-  'india',
-  'osint',
-  'commentary',
-]
+// URL segment values (short form) -- the underlying Sanity `category` field is unchanged.
+const validCategories = ['world', 'india', 'nws-originals', 'commentary']
 
 const categoryLabels: Record<string, string> = {
-  'world': 'World',
-  'india': 'India',
-  'osint': 'OSINT',
-  'commentary': 'Commentary',
-
+  world: 'World',
+  india: 'India',
+  'nws-originals': 'NWS Originals',
+  commentary: 'Commentary',
 }
 
 function getMetadataBaseForArticle() {
@@ -91,12 +90,12 @@ export async function generateStaticParams() {
   })
   
   const params = (data || [])
-    .filter((post: any) => post.category && validCategories.includes(post.category))
+    .filter((post: any) => post.category && validCategories.includes(categoryToUrlSlug(post.category)))
     .map((post: any) => ({
-      category: post.category,
+      category: categoryToUrlSlug(post.category),
       slug: post.slug,
     }))
-  
+
   return params
 }
 
@@ -162,21 +161,21 @@ export default async function ArticlePage(props: Props) {
   const post = postResponse as ArticlePost | null
 
   if (!post?._id) {
-    console.log('Article not found for slug:', params.slug)
     return notFound()
   }
 
-  // Normalize and compare categories (trim whitespace and invisible characters)
+  // Normalize and compare categories (trim whitespace and invisible characters).
+  // params.category is the short URL slug (e.g. "world"); map it back to the
+  // full Sanity category value (e.g. "world-exclusive") before comparing.
   const normalizedPostCategory = post.category?.trim().replace(/[\u200B-\u200D\uFEFF]/g, '')
-  const normalizedParamsCategory = params.category.trim()
-  
+  const normalizedParamsCategory = urlSlugToCategory(params.category)
+
+  // The article exists but under a different category (e.g. it was moved to NWS
+  // Originals) -- send old links to its current URL instead of a 404.
   if (normalizedPostCategory !== normalizedParamsCategory) {
-    console.log('Category mismatch:', {
-      urlCategory: params.category,
-      articleCategory: post.category,
-      normalizedArticleCategory: normalizedPostCategory,
-      slug: params.slug
-    })
+    if (normalizedPostCategory) {
+      permanentRedirect(`/${categoryToUrlSlug(normalizedPostCategory)}/${params.slug}`)
+    }
     notFound()
   }
 
@@ -185,6 +184,7 @@ export default async function ArticlePage(props: Props) {
   const authorForAvatar = post.author
     ? {
         _id: post.author._id ?? null,
+        slug: post.author.slug ?? null,
         firstName: post.author.firstName ?? null,
         lastName: post.author.lastName ?? null,
         designation: post.author.designation ?? null,
@@ -196,11 +196,24 @@ export default async function ArticlePage(props: Props) {
   const coAuthorForAvatar = post.coAuthor
     ? {
         _id: post.coAuthor._id ?? null,
+        slug: post.coAuthor.slug ?? null,
         firstName: post.coAuthor.firstName ?? null,
         lastName: post.coAuthor.lastName ?? null,
         designation: post.coAuthor.designation ?? null,
         picture: post.coAuthor.picture,
         bio: post.coAuthor.bio,
+      }
+    : null
+
+  const thirdAuthorForAvatar = post.thirdAuthor
+    ? {
+        _id: post.thirdAuthor._id ?? null,
+        slug: post.thirdAuthor.slug ?? null,
+        firstName: post.thirdAuthor.firstName ?? null,
+        lastName: post.thirdAuthor.lastName ?? null,
+        designation: post.thirdAuthor.designation ?? null,
+        picture: post.thirdAuthor.picture,
+        bio: post.thirdAuthor.bio,
       }
     : null
 
@@ -210,7 +223,7 @@ export default async function ArticlePage(props: Props) {
 
   return (
     <>
-      <div className="pt-20">
+      <div>
         <div className="max-w-[1366px] mx-auto px-4 py-8">
           {/* Breadcrumb Navigation */}
           <Breadcrumb
@@ -230,9 +243,9 @@ export default async function ArticlePage(props: Props) {
             <div className="lg:col-span-3">
               <div className="pb-2 mb-2 border-b border-gray-100">
                 <div className="flex flex-col gap-2">
-                  <h2 className="text-xl font-bold tracking-tight text-black sm:text-2xl lg:text-3xl">
+                  <h1 className="text-xl font-bold tracking-tight text-black sm:text-2xl lg:text-3xl">
                     {post.title}
-                  </h2>
+                  </h1>
                   {post.excerpt && (
                     <p className="text-gray-600 text-base leading-relaxed">
                       {post.excerpt}
@@ -242,7 +255,14 @@ export default async function ArticlePage(props: Props) {
                 <div className="flex items-center justify-between gap-4 mt-3">
                   {/* Author - Left Side */}
                   {authorForAvatar?.firstName && authorForAvatar?.lastName && (
-                    <Avatar person={authorForAvatar} coAuthor={coAuthorForAvatar} date={post.date} small />
+                    <Avatar
+                      person={authorForAvatar}
+                      coAuthor={coAuthorForAvatar}
+                      thirdAuthor={thirdAuthorForAvatar}
+                      date={post.date}
+                      small
+                      interactive={false}
+                    />
                   )}
                   {/* Share Button - Right Side */}
                   <ShareArticle 
@@ -266,11 +286,13 @@ export default async function ArticlePage(props: Props) {
                   />
                 )}
               </div>
+
+              <ArticleAuthors author={authorForAvatar} coAuthor={coAuthorForAvatar} thirdAuthor={thirdAuthorForAvatar} />
             </div>
 
             <div className="hidden lg:block lg:col-span-1">
-              <div className="sticky top-24">
-                <h3 className="text-xl font-bold">Latest on NWS</h3>
+              <div className="sticky top-36">
+                <p className="text-xl font-bold">Latest on NWS</p>
                 <div className="w-7 h-1 bg-red-500 mb-6" />
                 <LatestArticlesSidebar currentArticleId={post._id} />
               </div>
@@ -279,7 +301,7 @@ export default async function ArticlePage(props: Props) {
 
           {/* Mobile Latest Articles - Below article content */}
           <div className="lg:hidden mt-12 pt-8 border-t border-gray-200">
-            <h3 className="text-xl font-bold">Latest on NWS</h3>
+            <p className="text-xl font-bold">Latest on NWS</p>
             <div className="w-7 h-1 bg-red-500 mb-6" />
             <LatestArticlesSidebar currentArticleId={post._id} />
           </div>

@@ -16,19 +16,19 @@ export type HandpickedArticle = {
   author?: {
     firstName?: string
     lastName?: string
-    country?: string
+    country?: string | null
     picture?: any
   } | null
   coAuthor?: {
     firstName?: string
     lastName?: string
-    country?: string
+    country?: string | null
     picture?: any
   } | null
   thirdAuthor?: {
     firstName?: string
     lastName?: string
-    country?: string
+    country?: string | null
     picture?: any
   } | null
 }

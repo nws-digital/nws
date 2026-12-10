@@ -1,10 +1,11 @@
 import {urlForImage} from '@/sanity/lib/utils'
 
 // Shared "author credit" strip used on every NWS Originals card:
-//   [avatar] By <Name>, <Country>
-// and, when a story has a co-author and/or a third author, each person side
-// by side (never overlapping) with their own avatar:
-//   [avatar][avatar][avatar] By <Name 1>, <Country 1>, <Name 2>, <Country 2> and <Name 3>, <Country 3>
+//   [avatar] <Name>, <Country>
+// and, when a story has a co-author and/or a third author, only the first
+// author's name is shown, with the rest collapsed into a "+N" badge (each
+// person still gets their own avatar, side by side, never overlapping):
+//   [avatar][avatar][avatar] <Name 1>, <Country 1> +2
 //
 // Rendered only for category === 'osint-exclusive' (displayed as "NWS Originals").
 
@@ -100,16 +101,11 @@ export function AuthorCredit({
         })}
       </div>
 
-      {/* Name(s) + country, in "pic, name, country" reading order */}
+      {/* Only the 1st author's name (+ country); any co-authors collapse into a "+N" badge */}
       <span className="truncate text-inherit">
-        By{' '}
-        {people.map((p, i) => (
-          <span key={i}>
-            {p.name}
-            {p.country ? `, ${p.country}` : ''}
-            {i < people.length - 1 ? (i === people.length - 2 ? ' and ' : ', ') : ''}
-          </span>
-        ))}
+        {people[0].name}
+        {people[0].country ? `, ${people[0].country}` : ''}
+        {people.length > 1 && <span className="ml-1 font-semibold">+{people.length - 1}</span>}
       </span>
     </div>
   )

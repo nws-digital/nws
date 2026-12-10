@@ -3,7 +3,6 @@
 import {useState} from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import {formatDistanceToNow} from 'date-fns'
 import {motion} from 'framer-motion'
 import {urlForImage, withDefinedSlug} from '@/sanity/lib/utils'
 import {loadMoreCommentaryArticles} from '@/app/actions/articles'
@@ -121,10 +120,6 @@ export function CommentaryArticlesList({
               }
             : null
 
-          const timeAgo = formatDistanceToNow(new Date(article.date), {
-            addSuffix: true,
-          })
-
           return (
             <motion.div
               key={article._id}
@@ -167,8 +162,6 @@ export function CommentaryArticlesList({
                   {(article.excerpt || article.contentPreview) && '...'}
                 </p>
 
-                {/* Time ago at bottom */}
-                <p className="text-xs text-gray-400 mt-auto">{timeAgo}</p>
               </Link>
             </motion.div>
           )

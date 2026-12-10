@@ -4,7 +4,6 @@ import {useState, useEffect, useRef, useMemo} from 'react'
 import {createPortal} from 'react-dom'
 import Link from 'next/link'
 import Image from 'next/image'
-import {formatDistanceToNow} from 'date-fns'
 import {urlForImage} from '@/sanity/lib/utils'
 import {searchArticles, getLatestArticles} from '@/app/actions/search'
 import {categoryToUrlSlug} from '@/sanity/lib/cleanCategorySlug'
@@ -250,9 +249,6 @@ export default function SearchModal({isOpen, onClose}: SearchModalProps) {
                 </h3>
                 <div className="space-y-3">
                   {latestArticles.map((article) => {
-                    const timeAgo = formatDistanceToNow(new Date(article.date), {
-                      addSuffix: true,
-                    })
                     const coverBuilder = article.coverImage ? urlForImage(article.coverImage) : null
                     const coverImageUrl = coverBuilder?.width(160).height(160).fit('crop').url()
 
@@ -287,7 +283,6 @@ export default function SearchModal({isOpen, onClose}: SearchModalProps) {
                               {categoryLabels[article.category] || article.category}
                             </span>
                             <span>{article.author?.firstName} {article.author?.lastName}</span>
-                            <span>{timeAgo}</span>
                           </div>
                         </div>
                       </Link>
@@ -301,9 +296,6 @@ export default function SearchModal({isOpen, onClose}: SearchModalProps) {
             {trimmedQuery.length >= 2 && (
               <div className="space-y-3">
                 {results.map((result) => {
-                  const timeAgo = formatDistanceToNow(new Date(result.date), {
-                    addSuffix: true,
-                  })
                   const coverBuilder = result.coverImage ? urlForImage(result.coverImage) : null
                   const coverImageUrl = coverBuilder?.width(160).height(160).fit('crop').url()
 
@@ -338,7 +330,6 @@ export default function SearchModal({isOpen, onClose}: SearchModalProps) {
                             {categoryLabels[result.category] || result.category}
                           </span>
                             <span>{result.author?.firstName} {result.author?.lastName}</span>
-                          <span>{timeAgo}</span>
                         </div>
                       </div>
                     </Link>

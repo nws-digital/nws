@@ -4,11 +4,12 @@ import {useEffect, useRef, useState} from 'react'
 import Image from 'next/image'
 import {toast} from 'sonner'
 import type {VideoItem} from '@/lib/videos'
-import {formatTimeAgo} from '@/lib/timeAgo'
 import {youtubeWatchUrl} from '@/lib/youtube'
 
-export function videoMeta(video: VideoItem) {
-  return video.publishedAt ? formatTimeAgo(video.publishedAt, {long: true}) : ''
+// Relative "time ago" labels are intentionally not shown for videos; kept as a
+// function (rather than inlined) since VideoModal also calls it.
+export function videoMeta(_video: VideoItem) {
+  return ''
 }
 
 export function videoShareUrl(youtubeId: string) {

@@ -2,7 +2,6 @@ import Link from 'next/link'
 import {Image} from 'next-sanity/image'
 import {urlForImage} from '@/sanity/lib/utils'
 import {categoryToUrlSlug} from '@/sanity/lib/cleanCategorySlug'
-import {formatDistanceToNow} from 'date-fns'
 import {sidebarArticlesQuery} from '@/sanity/lib/queries'
 import {sanityFetch} from '@/sanity/lib/live'
 import {AuthorCredit, hasAuthorCredit} from '@/app/components/AuthorCredit'
@@ -15,7 +14,7 @@ interface SidebarAuthor {
   firstName: string
   lastName: string
   designation?: string
-  country?: string
+  country?: string | null
   picture?: any
   bio?: any
 }
@@ -64,7 +63,6 @@ export async function LatestArticlesSidebar({currentArticleId}: LatestArticlesSi
         .map((article) => {
           const coverBuilder = article.coverImage ? urlForImage(article.coverImage) : null
           const coverImageUrl = coverBuilder?.width(80).height(80).fit('crop').url()
-          const timeAgo = formatDistanceToNow(new Date(article.date), {addSuffix: true})
 
           return (
             <Link
@@ -91,7 +89,7 @@ export async function LatestArticlesSidebar({currentArticleId}: LatestArticlesSi
                   {article.title}
                 </p>
 
-                {/* Time ago and Category */}
+                {/* Author credit or Category */}
                 <div className="flex items-center gap-2 text-xs text-gray-500">
                   {hasAuthorCredit(article.author, article.coAuthor, article.category, article.thirdAuthor) ? (
                     <AuthorCredit

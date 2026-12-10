@@ -3,7 +3,6 @@
 import {useState} from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import {formatDistanceToNow} from 'date-fns'
 import {motion} from 'framer-motion'
 import {urlForImage, withDefinedSlug} from '@/sanity/lib/utils'
 import {loadMoreArticles, loadMoreHandpickedArticles} from '@/app/actions/articles'
@@ -92,9 +91,6 @@ export function CategoryArticlesList({
       {/* Articles Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
         {articles.map((article) => {
-          const timeAgo = formatDistanceToNow(new Date(article.date), {
-            addSuffix: true,
-          })
           const coverBuilder = article.coverImage ? urlForImage(article.coverImage) : null
           const coverImageUrl = coverBuilder?.width(600).height(400).fit('crop').url()
 
@@ -157,15 +153,13 @@ export function CategoryArticlesList({
                     />
                   )}
 
-                  {/* Time at bottom */}
-                  <div className="flex items-center justify-between text-xs mt-auto pt-4 border-t border-gray-100">
-                    <span className="text-gray-400">{timeAgo}</span>
-                    {handpicked && (
+                  {handpicked && (
+                    <div className="flex items-center justify-end text-xs mt-auto pt-4 border-t border-gray-100">
                       <span className="text-red-600 font-semibold uppercase">
                         {categoryLabels[article.category || ''] || article.category}
                       </span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </Link>
             </motion.div>

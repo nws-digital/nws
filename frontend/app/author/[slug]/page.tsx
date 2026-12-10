@@ -3,7 +3,6 @@ import {notFound} from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import {PortableText} from '@portabletext/react'
-import {formatDistanceToNow} from 'date-fns'
 import {sanityFetch} from '@/sanity/lib/live'
 import {authorBySlugQuery, authorArticlesQuery} from '@/sanity/lib/queries'
 import {urlForImage} from '@/sanity/lib/utils'
@@ -107,9 +106,6 @@ export default async function AuthorPage(props: Props) {
                 const coverImageUrl = coverBuilder?.width(600).height(400).fit('crop').url()
                 const categorySlug = article.category ? categoryToUrlSlug(article.category) : 'posts'
                 const categoryLabel = article.category ? (categoryLabels[categorySlug] || article.category) : ''
-                const timeAgo = article.date
-                  ? formatDistanceToNow(new Date(article.date), {addSuffix: true})
-                  : ''
 
                 return (
                   <Link
@@ -141,14 +137,13 @@ export default async function AuthorPage(props: Props) {
                       <p className="text-gray-500 text-sm line-clamp-3 mb-4 flex-1">
                         {article.excerpt || article.contentPreview || ''}
                       </p>
-                      <div className="flex items-center justify-between text-xs pt-3 border-t border-gray-100">
-                        <span className="text-gray-400">{timeAgo}</span>
-                        {categoryLabel && (
+                      {categoryLabel && (
+                        <div className="flex items-center justify-end text-xs pt-3 border-t border-gray-100">
                           <span className="text-red-600 font-semibold uppercase tracking-wide">
                             {categoryLabel}
                           </span>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
                   </Link>
                 )

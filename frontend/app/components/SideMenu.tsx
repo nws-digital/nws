@@ -7,7 +7,6 @@ import {motion, AnimatePresence} from 'framer-motion'
 import {categoryToUrlSlug} from '@/sanity/lib/cleanCategorySlug'
 import {urlForImage} from '@/sanity/lib/utils'
 import {CATEGORY_LABELS, SOCIAL_LINKS, SOCIAL_ICONS} from '@/lib/constants'
-import {formatTimeAgo} from '@/lib/timeAgo'
 import {SectionTitle} from '@/app/components/SectionTitle'
 
 interface Article {
@@ -203,8 +202,6 @@ export default function SideMenu({isOpen, onClose, latestArticles, showVideos = 
                       <div className="flex min-w-0 flex-col gap-1">
                         <h3 className="text-sm leading-normal font-bold">{article.title}</h3>
                         <div className="flex items-center gap-2 text-xs whitespace-nowrap text-[#666]">
-                          <span>{formatTimeAgo(article.date)}</span>
-                          <span className="text-[#a7a7a7]">|</span>
                           <span>{categoryLabel}</span>
                         </div>
                       </div>
